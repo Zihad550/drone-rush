@@ -11,7 +11,7 @@ export default function AboutUsBanner() {
       <div className="absolute -bottom-[80px] left-[45%] z-0 h-[300px] w-[300px] rounded-full bg-[radial-gradient(circle,rgba(var(--primary),0.05)_0%,transparent_60%)] dark:bg-[radial-gradient(circle,rgba(239,68,68,0.03)_0%,transparent_60%)]" />
 
       <SectionContainer className="h-full" paddingX={false}>
-        <div className="h-full grid grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-12 justify-center">
+        <div className="h-full grid grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-12 justify-center px-4">
           <div className="text-center   md:text-left">
             <div className="mb-2 inline-block animate-pulse rounded-full bg-primary px-3 py-1 text-sm font-semibold uppercase tracking-wider text-primary-foreground shadow-[0_0_10px_rgba(var(--primary),0.5)]">
               Our Story
