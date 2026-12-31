@@ -5,7 +5,7 @@ A drone store with ordering, payments, and an admin panel. [Live site](https://d
 | App | Stack |
 |---|---|
 | [`apps/web`](apps/web) | Next.js, React, TypeScript, Tailwind CSS, Radix UI |
-| [`apps/server`](apps/server) | Express, TypeScript, MongoDB (Mongoose), Stripe |
+| [`apps/server`](apps/server) | Express, TypeScript, MongoDB (Mongoose), SSLCommerz |
 
 ## Setup
 

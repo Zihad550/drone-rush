@@ -12,7 +12,7 @@ Live Application: [Drone Rush](https://drone-rush-client.vercel.app)
 - User authentication and authorization (JWT, Google OAuth)
 - Product management (CRUD for drones, categories, brands)
 - E-commerce functionality (shopping cart, wishlist, orders, shipping)
-- Payment processing (Stripe, SSL Commerz)
+- Payment processing (SSLCommerz)
 - Image uploads and hosting (Cloudinary)
 - Email notifications (Nodemailer)
 - Analytics and admin dashboard support
@@ -24,7 +24,7 @@ Live Application: [Drone Rush](https://drone-rush-client.vercel.app)
 - **Framework**: Express.js v5.3.0
 - **Database**: MongoDB with Mongoose v9.13.6
 - **Authentication**: JSON Web Tokens (jsonwebtoken v9.0.3), Argon2 for hashing
-- **Payments**: Stripe v23.4.0, SSL Commerz
+- **Payments**: SSLCommerz
 - **Media**: Cloudinary v2.12.0
 - **Emails**: Nodemailer v11.1.0 with EJS templates
 - **Validation**: Zod v4.6.7
@@ -80,6 +80,6 @@ The API is accessible at `/api/v1`. Use tools like Postman or curl to interact w
 - Authentication: `/api/v1/auth`
 - Products: `/api/v1/drones`
 - Orders: `/api/v1/orders`
-- Payments: `/api/v1/payments`
+- Payments: `/api/v1/payment`
 
 Ensure the frontend is configured to point to the backend URL for full functionality.
