@@ -1,0 +1,9 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+allowBuilds:
+  "@firebase/util": false
+  argon2: false
+  protobufjs: false
+  sharp: false

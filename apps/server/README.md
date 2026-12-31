@@ -37,15 +37,15 @@ Live Application: [Drone Rush](https://drone-rush-client.vercel.app)
 
 - Node.js (v22 or higher)
 - MongoDB (local or cloud instance)
-- pnpm (v10.11.0)
+- pnpm (v12.31.0)
 
 ### Installation
 
 1. Clone the repository:
 
    ```
-   git clone https://github.com/Zihad550/drone-rush-server
-   cd drone-rush-server
+   git clone https://github.com/Zihad550/drone-rush
+   cd drone-rush/apps/server
    ```
 
 2. Install dependencies:
@@ -54,7 +54,7 @@ Live Application: [Drone Rush](https://drone-rush-client.vercel.app)
    pnpm install
    ```
 
-3. Create a `.env` file in the root directory and configure the required environment variables. Refer to `src/env.ts` for the complete list of variables (e.g., database URLs, JWT secrets, SMTP settings, payment gateways, Cloudinary credentials).
+3. Create a `.env` file in `apps/server` and configure the required environment variables. Refer to `src/env.ts` for the complete list of variables (e.g., database URLs, JWT secrets, SMTP settings, payment gateways, Cloudinary credentials).
 
 ### Running the Application
 

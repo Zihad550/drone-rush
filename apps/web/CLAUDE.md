@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidance for Claude Code when working in `drone-rush-client-v2`.
+Guidance for Claude Code when working in `apps/web`.
 
 ## Design system — DroneRush v2
 
@@ -17,24 +17,24 @@ All UI work follows the v2 design system in
 - **Cards:** `rounded-[16px] border border-dr-bd-1 bg-dr-surface`, hover
   `border-dr-red/30`. Primary CTA uses the `dr-red-grad` class.
 
-## Backend contract — the server is a separate repo
+## Backend contract — the server is a separate app
 
-The API lives in the sibling repo **`../drone-rush-server`** (Express + MongoDB).
+The API lives in the sibling app **`../server`** (Express + MongoDB).
 This client does not own the backend.
 
 **When a task needs a backend endpoint that does not exist yet:**
 
-1. Verify it's actually missing — check `../drone-rush-server/src/app/routes/index.ts`
+1. Verify it's actually missing — check `../server/src/app/routes/index.ts`
    and the relevant module's `*.route.ts`.
 2. Wire the client side against the intended endpoint anyway (service in
    `src/services/**`) and add a graceful fallback so the UI still renders.
 3. **Document the required endpoint** in
-   `../drone-rush-server/REQUIRED_ENDPOINTS.md` — method, path, auth, response
+   `../server/REQUIRED_ENDPOINTS.md` — method, path, auth, response
    shape (match the client `IUser`/type it maps to), and which page needs it.
 4. Mention it in the summary so the backend can implement it.
 
 Do the same for **every future task**: any new/changed endpoint the client
-depends on must be recorded in `../drone-rush-server/REQUIRED_ENDPOINTS.md`.
+depends on must be recorded in `../server/REQUIRED_ENDPOINTS.md`.
 
 Note: the access-token JWT payload only carries `{ id, role }` — `name`, `email`,
 `phone`, `address` are **not** in the token; fetch them from the API.

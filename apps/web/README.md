@@ -57,8 +57,8 @@ A modern e-commerce platform for buying and selling drones, built with Next.js.
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/Zihad550/drone-rush-client-v2
-   cd drone-rush-client-v2
+   git clone https://github.com/Zihad550/drone-rush
+   cd drone-rush/apps/web
    ```
 
 2. Install dependencies:

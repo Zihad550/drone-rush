@@ -35,7 +35,7 @@ interface AdminUserRow {
 }
 
 // Raw user record returned by GET /admin/users (matches server `IUser` +
-// order aggregates). Documented in ../drone-rush-server/REQUIRED_ENDPOINTS.md.
+// order aggregates). Documented in apps/server/REQUIRED_ENDPOINTS.md.
 interface AdminUserDto {
   _id: string;
   name: string;
