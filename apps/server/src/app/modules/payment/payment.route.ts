@@ -5,6 +5,9 @@ import { PaymentController } from "./payment.controller";
 
 const router = express.Router();
 
+// SSLCommerz sends its callbacks as form data
+router.use(express.urlencoded({ extended: false }));
+
 // Payment callbacks (Public - called by SSLCommerz)
 router.post("/success", PaymentController.successPayment);
 router.post("/fail", PaymentController.failPayment);

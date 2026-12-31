@@ -9,6 +9,7 @@ const successPayment = catchAsync(async (req: Request, res: Response) => {
   const query = req.query;
   const result = await PaymentServices.successPayment(
     query as Record<string, string>,
+    req.body?.val_id,
   );
 
   if (result.success) {
@@ -45,7 +46,7 @@ const cancelPayment = catchAsync(async (req: Request, res: Response) => {
 });
 
 const validatePayment = catchAsync(async (req: Request, res: Response) => {
-  await SSLServices.validatePayment(req.body);
+  await SSLServices.validatePayment(req.body?.val_id);
   sendResponse(res, {
     statusCode: 200,
     success: true,

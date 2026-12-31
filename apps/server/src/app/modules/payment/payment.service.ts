@@ -11,21 +11,37 @@ import Order from "../order/order.model";
 import type IUser from "../user/user.interface";
 import { PAYMENT_STATUS } from "./payment.interface";
 import Payment from "./payment.model";
+import { SSLServices } from "./sslCommerz.service";
 
-async function successPayment(query: Record<string, string>) {
+const PAYMENT_COMPLETED = {
+  success: true,
+  message: "Payment Completed Successfully",
+};
+
+async function successPayment(query: Record<string, string>, valId: unknown) {
+  const payment = await Payment.findOne({ transactionId: query.transactionId });
+  if (!payment) throw new AppError(status.NOT_FOUND, "Payment not found");
+  if (payment.status === PAYMENT_STATUS.PAID) return PAYMENT_COMPLETED;
+
+  const validation = await SSLServices.verifyPayment(valId, payment);
+
   const session = await Drone.startSession();
   session.startTransaction();
 
   try {
     // Update payment status
     const updated_payment = await Payment.findOneAndUpdate(
-      { transactionId: query.transactionId },
-      { status: PAYMENT_STATUS.PAID },
+      {
+        _id: payment._id,
+        // a repeated callback must not reduce the stock again
+        status: { $nin: [PAYMENT_STATUS.PAID, PAYMENT_STATUS.REFUNDED] },
+      },
+      { status: PAYMENT_STATUS.PAID, paymentGatewayData: validation },
       { returnDocument: "after", runValidators: true, session },
     ).populate("user");
 
     if (!updated_payment)
-      throw new AppError(status.NOT_FOUND, "Payment not found");
+      throw new AppError(status.CONFLICT, "Payment already processed");
 
     const user = updated_payment.user as IUser;
 
@@ -87,7 +103,7 @@ async function successPayment(query: Record<string, string>) {
     });
 
     await session.commitTransaction();
-    return { success: true, message: "Payment Completed Successfully" };
+    return PAYMENT_COMPLETED;
   } catch (error) {
     await session.abortTransaction();
     throw error;
@@ -100,11 +116,12 @@ async function failPayment(query: Record<string, string>) {
 
   try {
     const updated_payment = await Payment.findOneAndUpdate(
-      { transactionId: query.transactionId },
+      { transactionId: query.transactionId, status: PAYMENT_STATUS.PENDING },
       { status: PAYMENT_STATUS.FAILED },
       { returnDocument: "after", runValidators: true, session },
     );
-    if (!updated_payment) throw new Error("Payment not found");
+    if (!updated_payment)
+      throw new AppError(status.CONFLICT, "No pending payment found");
 
     const updated_order = await Order.findByIdAndUpdate(
       updated_payment.order,
@@ -128,11 +145,12 @@ async function cancelPayment(query: Record<string, string>) {
 
   try {
     const updated_payment = await Payment.findOneAndUpdate(
-      { transactionId: query.transactionId },
+      { transactionId: query.transactionId, status: PAYMENT_STATUS.PENDING },
       { status: PAYMENT_STATUS.CANCELLED },
       { returnDocument: "after", runValidators: true, session },
     );
-    if (!updated_payment) throw new Error("Payment not found");
+    if (!updated_payment)
+      throw new AppError(status.CONFLICT, "No pending payment found");
 
     const updated_order = await Order.findByIdAndUpdate(
       updated_payment.order,

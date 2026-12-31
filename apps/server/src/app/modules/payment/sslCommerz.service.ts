@@ -1,14 +1,18 @@
 import axios from "axios";
+import status from "http-status";
 import env from "../../../env";
+import AppError from "../../errors/AppError";
 import Payment from "./payment.model";
-import type { ISSLCommerz } from "./sslCommerz.interface";
+import type { ISSLCommerz, ISSLValidation } from "./sslCommerz.interface";
+
+const CURRENCY = "BDT";
 
 async function sslPaymentInit(payload: ISSLCommerz) {
   const data = {
     store_id: env.SSL_CONFIG.STORE_ID,
     store_passwd: env.SSL_CONFIG.STORE_PASS,
     total_amount: payload.amount,
-    currency: "BDT",
+    currency: CURRENCY,
     tran_id: payload.transactionId,
     success_url: `${env.BACKEND_URL}${env.SSL_CONFIG.SUCCESS_BACKEND_PATH}?transactionId=${payload.transactionId}&amount=${payload.amount}&status=success`,
     fail_url: `${env.BACKEND_URL}${env.SSL_CONFIG.FAIL_BACKEND_PATH}?transactionId=${payload.transactionId}&amount=${payload.amount}&status=fail`,
@@ -47,20 +51,64 @@ async function sslPaymentInit(payload: ISSLCommerz) {
   return response.data;
 }
 
-async function validatePayment(payload: { val_id?: string; tran_id?: string }) {
-  const response = await axios({
-    method: "GET",
-    url: `${env.SSL_CONFIG.VALIDATION_API}?val_id=${payload?.val_id}&store_id=${env.SSL_CONFIG.STORE_ID}&store_passwd=${env.SSL_CONFIG.STORE_PASS}`,
-  });
+// Asks SSLCommerz about a transaction. Callback data can be forged, so only
+// this response shows that a payment happened.
+async function fetchValidation(valId: unknown) {
+  if (typeof valId !== "string" || !valId)
+    throw new AppError(status.BAD_REQUEST, "Missing payment validation id");
 
-  // Update payment with gateway response
-  await Payment.updateOne(
-    { transactionId: payload?.tran_id },
-    { paymentGatewayData: response.data },
-    { runValidators: true },
+  // `params` encodes valId, so it cannot add or replace query parameters
+  const response = await axios.get<ISSLValidation>(
+    env.SSL_CONFIG.VALIDATION_API,
+    {
+      params: {
+        val_id: valId,
+        store_id: env.SSL_CONFIG.STORE_ID,
+        store_passwd: env.SSL_CONFIG.STORE_PASS,
+        format: "json",
+      },
+      timeout: 15_000,
+    },
   );
 
   return response.data;
+}
+
+async function verifyPayment(
+  valId: unknown,
+  expected: { transactionId: string; amount: number },
+) {
+  const validation = await fetchValidation(valId);
+
+  const isVerified =
+    ["VALID", "VALIDATED"].includes(validation.status) &&
+    validation.tran_id === expected.transactionId &&
+    validation.currency_type === CURRENCY &&
+    // SSLCommerz's own library allows a difference below 1
+    Math.abs(Number(validation.amount) - expected.amount) < 1;
+
+  if (!isVerified)
+    throw new AppError(
+      status.PAYMENT_REQUIRED,
+      "Payment could not be verified with SSLCommerz",
+    );
+
+  return validation;
+}
+
+async function validatePayment(valId: unknown) {
+  const validation = await fetchValidation(valId);
+  if (!validation.tran_id)
+    throw new AppError(status.BAD_REQUEST, "Invalid payment validation id");
+
+  // Update payment with gateway response
+  await Payment.updateOne(
+    { transactionId: validation.tran_id },
+    { paymentGatewayData: validation },
+    { runValidators: true },
+  );
+
+  return validation;
 }
 
 async function holdPayment(transactionId: string) {
@@ -92,6 +140,7 @@ async function releasePayment(transactionId: string) {
 
 export const SSLServices = {
   sslPaymentInit,
+  verifyPayment,
   validatePayment,
   holdPayment,
   releasePayment,
